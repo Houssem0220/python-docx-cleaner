@@ -22,6 +22,7 @@ class DocxCleaner:
         self.remove_runs_without_paragraph()
         self.remove_bullet_point_only_runs()
         self.remove_non_image_shapes()
+        self.remove_empty_paragraphs()
         return self.document
 
     def remove_successive_empty_runs(self):
@@ -91,6 +92,22 @@ class DocxCleaner:
             # If the drawing or shape doesn't contain actual image data, it's a non-image shape
             if not has_pic and not has_vml_imagedata:
                 remove_element(drawing)
+
+    def remove_empty_paragraphs(self):
+        """
+        Removes paragraphs that are entirely empty (e.g. empty line breaks or empty bullet points),
+        ensuring we don't accidentally remove paragraphs that contain images/drawings.
+        """
+        import re
+        for paragraph in self.document.paragraphs:
+            # Clean up the text of whitespace & non-breaking spaces
+            text = paragraph.text.strip(' \t\n\r\x0b\x0c\xa0')
+            
+            # If there's no textual content and no drawing/pictures, it's safe to drop
+            if not text:
+                has_drawings = len(paragraph._element.xpath('.//w:drawing | .//w:pict | .//*[local-name()="shape"]')) > 0
+                if not has_drawings:
+                    remove_element(paragraph._element)
 
 def clean_document_helper(doc: Document) -> Document:
     """
