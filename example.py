@@ -30,7 +30,7 @@ def create_dirty_dummy_doc(filename):
     print(f"Created a dummy dirty document: {filename}")
 
 def main():
-    input_file = "example_dirty.docx"
+    input_file = "example.docx"
     output_file = "example_cleaned.docx"
 
     # 1. Ensure we have an input file to work with

@@ -17,8 +17,7 @@ def is_run_empty(run):
     # Check if run contains drawings, pictures, or breaks which mean it's not empty
     # We use XPath on the underlying lxml element
     elements_that_make_run_not_empty = run._element.xpath(
-        './w:drawing | ./w:pict | ./w:br | ./w:object',
-        namespaces=run._element.nsmap
+        './w:drawing | ./w:pict | ./w:br | ./w:object'
     )
     
     if len(elements_that_make_run_not_empty) > 0:

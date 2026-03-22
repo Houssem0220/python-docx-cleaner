@@ -54,7 +54,7 @@ class DocxCleaner:
         """
         body = self.document._body._element
         # Find any <w:r> that is a direct child of the <body> and not in a <w:p>
-        orphaned_runs = body.xpath('./w:r', namespaces=body.nsmap)
+        orphaned_runs = body.xpath('./w:r')
         for orphan in orphaned_runs:
             remove_element(orphan)
 
@@ -66,7 +66,7 @@ class DocxCleaner:
             runs_to_remove = []
             for run in paragraph.runs:
                 # If it's a bullet run and has no other meaningful content (e.g. no drawing inside)
-                if is_bullet_only_run(run) and len(run._element.xpath('./w:drawing | ./w:pict', namespaces=run._element.nsmap)) == 0:
+                if is_bullet_only_run(run) and len(run._element.xpath('./w:drawing | ./w:pict')) == 0:
                     runs_to_remove.append(run)
             
             for run_to_remove in runs_to_remove:
@@ -81,12 +81,12 @@ class DocxCleaner:
         body = self.document._body._element
         
         # Searching for <w:drawing> (modern shapes) and <w:pict> / <v:shape> (legacy shapes)
-        drawings = body.xpath('.//w:drawing | .//w:pict | .//v:shape', namespaces=body.nsmap)
+        drawings = body.xpath('.//w:drawing | .//w:pict | .//*[local-name()="shape"]')
         
         for drawing in drawings:
             # Check for standard picture formats
-            has_pic = len(drawing.xpath('.//pic:pic', namespaces=drawing.nsmap)) > 0
-            has_vml_imagedata = len(drawing.xpath('.//v:imagedata', namespaces=drawing.nsmap)) > 0
+            has_pic = len(drawing.xpath('.//*[local-name()="pic"]')) > 0
+            has_vml_imagedata = len(drawing.xpath('.//*[local-name()="imagedata"]')) > 0
             
             # If the drawing or shape doesn't contain actual image data, it's a non-image shape
             if not has_pic and not has_vml_imagedata:
